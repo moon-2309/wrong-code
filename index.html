@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Wrong Code 🔐</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+    padding-top: 50px;
+}
+
+.container {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+    display: inline-block;
+}
+
+input {
+    padding: 10px;
+    font-size: 18px;
+    width: 120px;
+    text-align: center;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+}
+
+button {
+    padding: 10px 15px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #38bdf8;
+    color: black;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0ea5e9;
+}
+
+.hint {
+    margin-top: 15px;
+    min-height: 40px;
+    font-size: 14px;
+    color: #cbd5f5;
+}
+
+.log {
+    margin-top: 15px;
+    font-size: 13px;
+    max-height: 150px;
+    overflow-y: auto;
+    text-align: left;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🔐 Wrong Code</h1>
+    <p>Enter a 4-digit code</p>
+    <p style="font-size: 13px; color: #94a3b8;">
+Some hints may lie... trust carefully 😈
+</p>
+
+    <input id="guess" maxlength="4" placeholder="1234">
+    <br>
+
+    <button onclick="checkCode()">Guess</button>
+    <button onclick="resetGame()">Reset</button>
+
+    <div class="hint" id="hint"></div>
+    <div class="log" id="log"></div>
+</div>
+
+<script>
+let code = generateCode();
+
+function generateCode() {
+    let digits = [];
+    while (digits.length < 4) {
+        let num = Math.floor(Math.random() * 10);
+        if (!digits.includes(num)) {
+            digits.push(num);
+        }
+    }
+    return digits.join("");
+}
+
+function checkCode() {
+    let guess = document.getElementById("guess").value;
+
+    if (guess.length !== 4) {
+        setHint("⚠️ Enter exactly 4 digits!");
+        return;
+    }
+
+    let result = analyzeGuess(guess, code);
+
+    if (result.correctPlace === 4) {
+        setHint("🎉 YOU CRACKED IT! The code was " + code);
+        return;
+    }
+
+    let hint = generateSmartHint(result);
+    setHint(hint);
+    addLog(guess + " → " + hint);
+}
+
+function analyzeGuess(guess, code) {
+    let correctPlace = 0;
+    let wrongPlace = 0;
+
+    for (let i = 0; i < 4; i++) {
+        if (guess[i] === code[i]) {
+            correctPlace++;
+        } else if (code.includes(guess[i])) {
+            wrongPlace++;
+        }
+    }
+
+    return { correctPlace, wrongPlace };
+}
+
+function generateSmartHint(result) {
+    let totalCorrect = result.correctPlace + result.wrongPlace;
+
+    // 70% truth, 30% slight lie 😈
+    let isLie = Math.random() < 0.3;
+
+    if (!isLie) {
+        return `🔢 ${totalCorrect} correct digits | ✔️ ${result.correctPlace} correct position | 🔁 ${result.wrongPlace} misplaced`;
+    } else {
+        // controlled lie (not too unfair)
+        let fakeTotal = Math.max(0, totalCorrect - 1);
+        let fakeCorrect = Math.max(0, result.correctPlace - 1);
+        let fakeWrong = result.wrongPlace + 1;
+
+        return `🤨 ${fakeTotal} correct digits | ✔️ ${fakeCorrect} correct position | 🔁 ${fakeWrong} misplaced`;
+    }
+}
+function setHint(text) {
+    document.getElementById("hint").innerText = text;
+}
+
+function addLog(text) {
+    let log = document.getElementById("log");
+    log.innerHTML += "<div>" + text + "</div>";
+}
+
+function resetGame() {
+    code = generateCode();
+    document.getElementById("hint").innerText = "";
+    document.getElementById("log").innerHTML = "";
+    document.getElementById("guess").value = "";
+}
+</script>
+
+</body>
+</html>
